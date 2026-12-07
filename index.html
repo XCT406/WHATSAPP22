@@ -139,11 +139,11 @@
       <span class="text-xs font-bold tracking-tight truncate text-white">WhatsApp Pro</span>
       <span class="hidden sm:inline text-[11px] text-[#00ff88]/80 font-semibold">· XCT</span>
     </div>
-    <button id="download-app-btn" type="button"
+    <a id="download-app-btn" href="https://github.com/XCT406/WHATSAPP22/releases/download/v2.0/app-debug.apk" download="whatsapp-pro.apk"
       class="liquid-glass inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[#00ff88] hover:brightness-125 text-[11px] font-bold transition flex-shrink-0">
       <i data-lucide="download" class="w-3.5 h-3.5"></i>
       <span id="download-app-label">UYGULAMAYI İNDİR</span>
-    </button>
+    </a>
   </div>
 
   <!-- IOS / BROWSER INSTALL GUIDE MODAL -->
@@ -253,12 +253,12 @@
             <div>
               <label class="block text-xs font-medium text-wa-mutedLight dark:text-wa-mutedDark mb-1">Kullanıcı Adı</label>
               <input id="reg-name-input" type="text" maxlength="30" placeholder="Kullanıcı adınızı belirleyin"
-                class="w-full rounded-xl border border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-[#05080b]/90 px-3.5 py-2.5 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wa-teal dark:focus:ring-[#00ff88]" />
+                class="w-full rounded-xl border border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-[#05080b]/90 px-3.5 py-2.5 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus-within:ring-wa-teal dark:focus:ring-[#00ff88]" />
             </div>
             <div>
               <label class="block text-xs font-medium text-wa-mutedLight dark:text-wa-mutedDark mb-1">Durum / Hakkımda</label>
               <input id="reg-about-input" type="text" maxlength="60" value="Müsait"
-                class="w-full rounded-xl border border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-[#05080b]/90 px-3.5 py-2.5 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wa-teal dark:focus:ring-[#00ff88]" />
+                class="w-full rounded-xl border border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-[#05080b]/90 px-3.5 py-2.5 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus-within:ring-wa-teal dark:focus:ring-[#00ff88]" />
             </div>
           </div>
 
@@ -1150,6 +1150,7 @@
     const REACTIONS = ['❤️','👍','😂','🔥','😮'];
     const CALL_TIMEOUT_MS = 35000;
     const PHONE_REGEX = /^5\d{9}$/;
+    const APK_DOWNLOAD_URL = 'https://github.com/XCT406/WHATSAPP22/releases/download/v2.0/app-debug.apk';
 
     const RTC_CONFIG = {
       iceServers: [
@@ -1324,6 +1325,7 @@
       } catch (e) {}
 
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const dlBtn = document.getElementById('download-app-btn');
       const labelEl = document.getElementById('download-app-label');
       if (isStandalone && labelEl) {
         labelEl.textContent = 'UYGULAMA KURULU';
@@ -1348,23 +1350,17 @@
         document.getElementById('install-guide-modal').classList.add('hidden');
       });
 
-      document.getElementById('download-app-btn').addEventListener('click', async () => {
-        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
-          showToast('Uygulama zaten cihazınızda kurulu olarak çalışıyor.', 'info');
-          return;
-        }
-        if (deferredInstallPrompt) {
-          deferredInstallPrompt.prompt();
-          const choice = await deferredInstallPrompt.userChoice.catch(() => null);
-          if (choice && choice.outcome === 'accepted') {
-            showToast('Uygulama kurulumu başlatıldı!', 'success');
+      if (dlBtn) {
+        dlBtn.href = APK_DOWNLOAD_URL;
+        dlBtn.addEventListener('click', (e) => {
+          if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+            e.preventDefault();
+            showToast('Uygulama zaten cihazınızda kurulu olarak çalışıyor.', 'info');
+            return;
           }
-          deferredInstallPrompt = null;
-          return;
-        }
-        const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        openInstallGuideModal(isIos);
-      });
+          showToast('WhatsApp Pro APK indiriliyor...', 'success');
+        });
+      }
     }
     setupPwaInstall();
 
